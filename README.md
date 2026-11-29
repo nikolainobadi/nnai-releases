@@ -2,7 +2,7 @@
 
 Tool to manage AI agents
 
-nnai is a macOS command-line tool for people maintaining AI agent skills. Its current command checks a skill folder for structural issues, including missing `SKILL.md` files, invalid YAML frontmatter, missing names or descriptions, names that differ from the folder name, and broken relative links in `SKILL.md`.
+nnai is a macOS command-line tool for people maintaining AI agent skills. It checks and fixes skill folders, supports registered skill sources, and provides batch checks for automation. Validation checks a skill folder for structural issues, including missing `SKILL.md` files, invalid YAML frontmatter, missing names or descriptions, names that differ from the folder name, and broken relative links in `SKILL.md`.
 
 This repository contains release builds, not source code.
 
@@ -22,7 +22,7 @@ Pass the path to an existing folder containing your skill's `SKILL.md`, replacin
 nnai skill lint /path/to/my-skill
 ```
 
-The command reads the skill without modifying files or calling an AI agent. It prints `No issues in 4 checks.` when clean, or lists issues with their file, line when available, rule, and tier.
+The command reads the skill without modifying files or calling an AI agent. It prints `No issues in 9 checks.` when clean, or lists issues with their file, line when available, rule, and tier.
 
 From a directory containing skills, you can also select one by name:
 
@@ -38,15 +38,59 @@ nnai skill lint
 
 It checks the only skill found or asks you to choose when there are several. Hidden folders such as `.claude` are excluded from discovery; pass a skill folder's path directly to check one there. When names are duplicated or no interactive terminal is available, pass the folder path to select a specific skill.
 
+Frontmatter checks also enforce a 64-character name limit, lowercase letters/numbers/hyphens, reserved words (`anthropic` and `claude`), a 1,024-character description limit, and no XML tags in names or descriptions.
+
 Linting checks local relative file links in `SKILL.md`. It skips web links, heading-only links, and links inside code blocks or inline code. It does not assess skill behavior or provide a complete specification audit.
 
-**Exit status:** reported lint issues still return exit code 0. Review the output rather than using the exit code as a pass/fail gate.
+**Exit status:** single-skill lint is informational by default: reported issues return exit code 0. Use `--fail-on spec`, `--fail-on official`, or `--fail-on personal` to exit 1 for issues at that tier or stricter tiers; `--fail-on none` keeps reports informational. Use `--format json` for machine-readable output.
 
 For command options:
 
 ```sh
 nnai skill lint --help
 ```
+
+## Check registered sources
+
+Register an existing folder containing skills, replacing the example path with your own:
+
+```sh
+nnai skill source add /path/to/skills --name my-skills
+nnai skill source list
+nnai skill lint-all
+```
+
+Sources are stored in `~/.nnai/registry.json`. Use `nnai skill lint-all --source my-skills` to check one source, or add `--failing` to hide clean skills. By default, `lint-all` exits 1 for any reported issue. It supports the same `--format` and `--fail-on` options as `lint`.
+
+To unregister a source without deleting its files:
+
+```sh
+nnai skill source remove my-skills
+```
+
+## Check explicit paths for automation
+
+Check one or more skill folders, or folders containing skills, without reading the registry:
+
+```sh
+nnai skill check /path/to/skills --format json
+```
+
+`check` exits 1 for specification issues by default. Use `--fail-on personal` to include all issue tiers, or `--fail-on none` for informational output.
+
+## Fix skills
+
+Fix commands modify skill files. To apply only mechanical corrections to an existing skill folder:
+
+```sh
+nnai skill fix /path/to/my-skill --no-ai
+```
+
+For registered skills, use `nnai skill fix-all --no-ai`, optionally with `--source my-skills`. Fix commands refuse affected skill folders with uncommitted changes unless you pass `--allow-dirty`.
+
+Omit `--no-ai` to allow Claude Code to resolve issues requiring judgment. AI fixes require Claude Code and an enabled `nn-skill-gen` plugin containing the fix workflow. nnai asks for confirmation before Claude edits; `--yes` grants it, while `--non-interactive` without `--yes` permits only mechanical fixes.
+
+Fix commands lint again after edits, with up to three passes by default (`--max-passes` changes the limit). They report remaining issues and leave changes uncommitted. Use a command's `--help` for its options.
 
 ## Releases
 
