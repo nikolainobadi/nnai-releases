@@ -2,7 +2,7 @@
 
 Tool to manage AI agents
 
-nnai is a macOS command-line tool for people maintaining AI agent skills. It checks and fixes skill folders, supports registered skill sources, and provides batch checks for automation. Validation checks a skill folder for structural issues, including missing `SKILL.md` files, invalid YAML frontmatter, missing names or descriptions, names that differ from the folder name, and broken relative links in `SKILL.md`.
+nnai is a macOS command-line tool for people maintaining AI agent skills. It checks and fixes skill folders, supports registered skill sources, provides batch checks for automation, and saves and switches between named Claude Code setups. Validation checks a skill folder for structural issues, including missing `SKILL.md` files, invalid YAML frontmatter, missing names or descriptions, names that differ from the folder name, and broken relative links in `SKILL.md`.
 
 This repository contains release builds, not source code.
 
@@ -91,6 +91,33 @@ For registered skills, use `nnai skill fix-all --no-ai`, optionally with `--sour
 Omit `--no-ai` to allow Claude Code to resolve issues requiring judgment. AI fixes require Claude Code and an enabled `nn-skill-gen` plugin containing the fix workflow. nnai asks for confirmation before Claude edits; `--yes` grants it, while `--non-interactive` without `--yes` permits only mechanical fixes.
 
 Fix commands lint again after edits, with up to three passes by default (`--max-passes` changes the limit). They report remaining issues and leave changes uncommitted. Use a command's `--help` for its options.
+
+## Manage Claude Code setups
+
+Save your Claude Code configuration under a name and switch back to it later. Run Claude Code once first so `~/.claude` exists. Quit every Claude Code session before switching or clearing a setup, and run those commands from a terminal outside Claude Code.
+
+To save the current setup without clearing it:
+
+```sh
+nnai claude save my-setup --keep
+nnai claude list
+nnai claude current
+```
+
+Saving includes standard configuration files, skills, agents, commands, hooks, output styles, plugins, and top-level and per-project MCP server settings. It asks which additional items in `~/.claude` the setup owns when no selection is recorded. Use repeated `--include <name>` options to choose extras explicitly, or `--no-extras` to save only the standard items. Change that selection later with `nnai claude extras my-setup`.
+
+To prepare for a different configuration, use `nnai claude save my-setup --clear`. This saves first, then clears the setup's items and MCP settings from the live configuration. Your login and shared history and session data stay in place. Without `--keep` or `--clear`, saving offers to clear afterward when Claude Code is not running.
+
+After configuring Claude Code differently, save it under another name before switching back:
+
+```sh
+nnai claude save other-setup --keep
+nnai claude switch my-setup
+```
+
+Switching saves the outgoing setup first and restores the target's items and MCP settings. Items the outgoing setup does not own stay in place; switching refuses to overwrite conflicting items. Saved symbolic links remain links, so their targets must still exist when restoring a setup.
+
+Saved setups live in `~/.nnai/claude/setups/`, with their registry at `~/.nnai/claude/setups.json`. Use `nnai claude remove other-setup` to move an inactive saved setup to the Trash without changing the live configuration. Use `nnai claude --help` or a subcommand's `--help` for options.
 
 ## Releases
 
