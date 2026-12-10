@@ -94,7 +94,19 @@ Fix commands lint again after edits, with up to three passes by default (`--max-
 
 ## Manage Claude Code setups
 
-Save your Claude Code configuration under a name and switch back to it later. Run Claude Code once first so `~/.claude` exists. Quit every Claude Code session before switching or clearing a setup, and run those commands from a terminal outside Claude Code.
+Save your Claude Code configuration under a name and switch back to it later. Quit every Claude Code session before linking, switching, or clearing a setup, and run those commands from a terminal outside Claude Code.
+
+For first-time setup on a Mac with no saved nnai setups, link configuration items from an existing folder, replacing the example path with your own:
+
+```sh
+nnai claude link /path/to/claude-config
+```
+
+This creates `~/.claude` if needed and links each non-hidden source item, such as `CLAUDE.md`, `hooks`, or `skills`, into it. Items already linked to the source are skipped; links pointing elsewhere are replaced. Conflicting real files or folders move to the Trash after confirmation (`--yes` approves this without a prompt). Items absent from the source folder stay untouched. Source folders containing shared session data, backup copies, or broken symlinks are rejected.
+
+The results show what changed and, for nonstandard items such as `PAI`, the `nnai claude save <name> --include ...` command needed to retain them in your first saved setup. Keep the source folder available: these are symbolic links to its items. If linking fails partway, completed changes remain and items moved to the Trash stay there; rerunning skips links already created. If you already have saved setups, use `nnai claude switch` instead.
+
+If you are saving an existing configuration without linking, run Claude Code once first so `~/.claude` exists.
 
 To save the current setup without clearing it:
 
