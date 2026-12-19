@@ -14,6 +14,16 @@ Requires macOS 15 or later and Homebrew.
 brew install nikolainobadi/nn/nnai
 ```
 
+### Update
+
+Homebrew installations check for updates in the background during interactive terminal sessions. After a command succeeds, nnai can offer to install a newer major or minor release. Confirm **Update now?** to let nnai run the upgrade. With `--yes`, nnai displays the manual upgrade command when it finds an eligible update.
+
+To upgrade manually, including for patch releases, run the following command.
+
+```sh
+brew update && brew upgrade nikolainobadi/nn/nnai
+```
+
 ## Check a skill
 
 Pass the path to an existing folder containing your skill's `SKILL.md`, replacing the example path with your own:
